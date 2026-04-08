@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planifique — Tableau de bord conseiller</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#7F77DD',
+          },
+          fontFamily: {
+            sans: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+  <div id="root"></div>
+
+  <!-- React 18 + ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Babel pour JSX dans le navigateur (sans build) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    /**
+     * Badge — Affiche un libellé de statut avec une couleur de fond cohérente (variante sémantique).
+     * Réutilisable pour tout statut client (nouveau, en cours, terminé).
+     */
+    function Badge({ children, variant = 'blue' }) {
+      const styles = {
+        orange: 'bg-orange-100 text-orange-800 border-orange-200',
+        green: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        blue: 'bg-blue-100 text-blue-800 border-blue-200',
+      };
+      return (
+        <span
+          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${styles[variant] || styles.blue}`}
+        >
+          {children}
+        </span>
+      );
+    }
+
+    /**
+     * StatCard — Carte de statistique réutilisable (titre + valeur mise en avant).
+     */
+    function StatCard({ title, value }) {
+      return (
+        <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+          <p className="text-sm font-medium text-slate-500">{title}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
+        </div>
+      );
+    }
+
+    /**
+     * ClientRow — Une ligne du tableau clients (nom, âge, badge statut, date de rendez-vous).
+     */
+    function ClientRow({ name, age, statusLabel, statusVariant, appointmentDate }) {
+      return (
+        <tr className="border-b border-slate-100 last:border-0 hover:bg-slate-50/80">
+          <td className="px-4 py-3 text-sm font-medium text-slate-900">{name}</td>
+          <td className="px-4 py-3 text-sm text-slate-600">{age} ans</td>
+          <td className="px-4 py-3">
+            <Badge variant={statusVariant}>{statusLabel}</Badge>
+          </td>
+          <td className="px-4 py-3 text-sm text-slate-600">{appointmentDate}</td>
+        </tr>
+      );
+    }
+
+    /**
+     * App — Mise en page du dashboard : en-tête, stats, tableau, bouton d’action.
+     */
+    function App() {
+      const [clients] = useState([
+        {
+          id: 1,
+          name: 'Marie Dupont',
+          age: 58,
+          statusLabel: 'En cours',
+          statusVariant: 'orange',
+          appointmentDate: '12 avr. 2026',
+        },
+        {
+          id: 2,
+          name: 'Pierre Martin',
+          age: 62,
+          statusLabel: 'Terminé',
+          statusVariant: 'green',
+          appointmentDate: '10 avr. 2026',
+        },
+        {
+          id: 3,
+          name: 'Sophie Bernard',
+          age: 55,
+          statusLabel: 'Nouveau',
+          statusVariant: 'blue',
+          appointmentDate: '15 avr. 2026',
+        },
+        {
+          id: 4,
+          name: 'Jean Leblanc',
+          age: 60,
+          statusLabel: 'En cours',
+          statusVariant: 'orange',
+          appointmentDate: '18 avr. 2026',
+        },
+      ]);
+
+      return (
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          {/* Barre titre + action */}
+          <header className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+                Planifique
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">Tableau de bord conseiller</p>
+            </div>
+            <button
+              type="button"
+              className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            >
+              Nouveau client
+            </button>
+          </header>
+
+          {/* Cartes statistiques */}
+          <section className="mb-10 grid gap-4 sm:grid-cols-3">
+            <StatCard title="Clients actifs" value={47} />
+            <StatCard title="Bilans ce mois" value={12} />
+            <StatCard title="Taux de conversion" value="68%" />
+          </section>
+
+          {/* Tableau clients récents */}
+          <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <div className="border-b border-slate-100 px-4 py-3">
+              <h2 className="text-sm font-semibold text-slate-800">Clients récents</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <th className="px-4 py-3">Nom</th>
+                    <th className="px-4 py-3">Âge</th>
+                    <th className="px-4 py-3">Statut</th>
+                    <th className="px-4 py-3">Date de RDV</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {clients.map((c) => (
+                    <ClientRow
+                      key={c.id}
+                      name={c.name}
+                      age={c.age}
+                      statusLabel={c.statusLabel}
+                      statusVariant={c.statusVariant}
+                      appointmentDate={c.appointmentDate}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
